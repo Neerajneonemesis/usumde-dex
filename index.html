@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>USUMDE-DEX</title>
+<link rel="manifest" href="manifest.json">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+
+<meta name="theme-color" content="#fffcf2">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+  :root {
+    /* HAWAII SAND (LIGHT) THEME */
+    --bg-color: #fffcf2;
+    --bg-gradient: linear-gradient(135deg, #fffcf2 0%, #f5ecd1 100%);
+    --search-bg: rgba(255, 255, 255, 0.85);
+    --glass-border: rgba(255, 255, 255, 0.8);
+    --card-bg: rgba(255, 255, 255, 0.85);
+    --text-main: #1e293b;
+    --text-muted: #64748b;
+    
+    --nav-bg: rgba(253, 249, 238, 0.9);
+    --border-soft: rgba(0,0,0,0.06);
+    --hover-bg: rgba(0,0,0,0.02);
+
+    --primary: #0284c7;       /* Ocean Cerulean */
+    --secondary: #ea580c;     /* Sun Orange */
+    --tertiary: #059669;      /* Flora Green */
+
+    --primary-dim: rgba(2, 132, 199, 0.1);
+    --secondary-dim: rgba(234, 88, 12, 0.1);
+    --tertiary-dim: rgba(5, 150, 105, 0.1);
+
+    --glow-1: rgba(2, 132, 199, 0.15);
+    --glow-2: rgba(234, 88, 12, 0.15);
+    --chevron-active: var(--primary);
+    
+    /* Light Mode Stat Tiers */
+    --tier1: linear-gradient(90deg, #ef4444, #f87171); 
+    --tier2: linear-gradient(90deg, #f59e0b, #fbbf24); 
+    --tier3: linear-gradient(90deg, #eab308, #fcd34d); 
+    --tier4: linear-gradient(90deg, #10b981, #34d399); 
+    --tier5: linear-gradient(90deg, var(--primary), #38bdf8);
+    --stat-bg: rgba(0,0,0,0.05); --stat-box: rgba(255,255,255,0.6); --stat-text: var(--text-main);
+  }
+  
+  [data-theme="dark"] {
+    /* NEON GLASS (DARK) THEME */
+    --bg-color: #050507;
+    --bg-gradient: linear-gradient(135deg, #050507 0%, #11141a 100%);
+    --search-bg: rgba(30, 30, 30, 0.85);
+    --glass-border: rgba(255, 255, 255, 0.08);
+    --card-bg: #18181b;
+    --text-main: #f8f9fa;
+    --text-muted: #9ca3af;
+    
+    --nav-bg: rgba(10, 12, 16, 0.85);
+    --border-soft: rgba(255,255,255,0.05);
+    --hover-bg: rgba(255,255,255,0.03);
+
+    --primary: #4fa3d1;       /* Cyan */
+    --secondary: #FF7F11;     /* Orange */
+    --tertiary: #F0E68C;      /* Khaki */
+
+    --primary-dim: rgba(79, 163, 209, 0.15);
+    --secondary-dim: rgba(255, 127, 17, 0.15);
+    --tertiary-dim: rgba(240, 230, 140, 0.15);
+
+    --glow-1: rgba(79, 163, 209, 0.15);
+    --glow-2: rgba(255, 127, 17, 0.15);
+    --chevron-active: #ffffff;
+    
+    /* Dark Mode Stat Tiers */
+    --tier1: linear-gradient(90deg, rgba(255,255,255,0.15), rgba(255,255,255,0.25)); 
+    --tier2: linear-gradient(90deg, rgba(255,255,255,0.30), rgba(255,255,255,0.45)); 
+    --tier3: linear-gradient(90deg, rgba(255,255,255,0.50), rgba(255,255,255,0.70)); 
+    --tier4: linear-gradient(90deg, rgba(255,255,255,0.75), rgba(255,255,255,0.95)); 
+    --tier5: linear-gradient(90deg, rgba(255,255,255,0.90), #ffffff);
+    --stat-bg: #000000; --stat-box: rgba(255, 255, 255, 0.02); --stat-text: #ffffff;
+  }
+  
+  *, *::before, *::after { box-sizing: border-box; }
+  
+  html, body { height: 100%; margin: 0; padding: 0; background: var(--bg-gradient); background-attachment: fixed; color: var(--text-main); font-family: 'Inter', sans-serif; -webkit-font-smoothing: antialiased; overflow-x: hidden; transition: background 0.4s ease, color 0.4s ease; }
+  
+  /* AMBIENT GLOWS */
+  .bg-glow-1 { position: fixed; top: -15vh; left: -15vw; width: 60vw; height: 60vw; background: radial-gradient(circle, var(--glow-1) 0%, transparent 60%); z-index: -1; pointer-events: none; transition: background 0.4s ease; }
+  .bg-glow-2 { position: fixed; bottom: 0; right: -20vw; width: 70vw; height: 70vw; background: radial-gradient(circle, var(--glow-2) 0%, transparent 60%); z-index: -1; pointer-events: none; transition: background 0.4s ease; }
+
+  /* CONTAINER */
+  .container { width: 95%; max-width: 800px; margin: 0 auto; padding: 15px 0 90px 0; display: flex; flex-direction: column; transition: max-width 0.3s ease; }
+
+  /* HEADER & THEME TOGGLE (Properly Aligned) */
+  .app-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; width: 100%; }
+  .header-left { display: flex; align-items: center; gap: 12px; }
+  .logo-box { width: 44px; height: 44px; border-radius: 12px; object-fit: cover; box-shadow: 0 4px 15px var(--primary-dim); transition: box-shadow 0.4s ease; }
+  h1 { font-size: 1.8rem; font-weight: 900; margin: 0; letter-spacing: -0.5px; background: linear-gradient(135deg, var(--secondary) 0%, var(--primary) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  
+  .theme-toggle-btn {
+      background: rgba(128,128,128,0.1); border: 1px solid var(--border-soft); border-radius: 50%;
+      width: 40px; height: 40px; display: flex; align-items: center; justify-content: center;
+      cursor: pointer; transition: background 0.3s, border-color 0.3s; padding: 8px; flex-shrink: 0;
+  }
+  .theme-toggle-btn:hover { background: rgba(128,128,128,0.2); }
+  .theme-toggle-btn img { width: 100%; height: 100%; object-fit: contain; transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s ease; }
+  .animating-icon { transform: rotate(180deg) scale(0.5); opacity: 0; }
+
+  /* FLOATING UNIVERSAL SEARCH (Restored Pill) */
+  .search-wrapper {
+    position: sticky; top: 15px; z-index: 100; width: 100%; max-width: 600px; margin: 0 auto 30px auto; 
+    display: flex; align-items: center; background-color: var(--search-bg); backdrop-filter: blur(12px); 
+    border-radius: 16px; border: 1px solid var(--glass-border); padding: 0 16px; height: 56px; 
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1); transition: all 0.3s ease;
+  }
+  .search-wrapper:focus-within { border-color: var(--primary); box-shadow: 0 8px 32px var(--primary-dim); }
+  .search-icon { width: 22px; height: 22px; color: var(--text-muted); margin-right: 12px; transition: color 0.4s; }
+  input[type="text"] { flex: 1; height: 100%; background: transparent; border: none; color: var(--text-main); font-size: 1.05rem; font-weight: 500; font-family: inherit; outline: none; transition: color 0.4s; }
+  input[type="text"]::placeholder { color: #94a3b8; font-weight: 400; }
+
+  /* BOTTOM NAVIGATION BAR */
+  .bottom-nav {
+      position: fixed; bottom: 0; left: 0; width: 100%; height: 75px; 
+      background: var(--nav-bg); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+      border-top: 1px solid var(--border-soft); display: flex; justify-content: space-around; align-items: center; z-index: 1000;
+      padding-bottom: env(safe-area-inset-bottom); transition: all 0.4s ease;
+  }
+  .nav-item {
+      position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+      color: var(--text-muted); font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;
+      cursor: pointer; transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .nav-item svg { width: 24px; height: 24px; opacity: 0.7; transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+  .nav-item.active { color: var(--primary); }
+  .nav-item.active svg { transform: translateY(-3px); }
+
+  .nav-badge {
+      position: absolute; top: 4px; right: 15%;
+      background: var(--secondary); color: white; font-size: 0.65rem; font-weight: 900; padding: 2px 6px; border-radius: 10px;
+      box-shadow: 0 2px 5px var(--secondary-dim); pointer-events: none; z-index: 2; transition: background 0.4s;
+  }
+
+  /* SHARED GRID & VIEW ANIMATIONS */
+  @keyframes viewFadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+  .results-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 24px; width: 100%; }
+  .results-grid:not(.hidden-view) { animation: viewFadeIn 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) forwards; }
+  .hidden-view { display: none !important; }
+
+  /* RESTORED GLASS CARDS WITH TYPE GLOWS */
+  .card {
+    background: var(--card-bg); border-radius: 16px; padding: 20px; 
+    border: 1px solid var(--glass-border); border-top: 2px solid transparent; 
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1), inset 0 20px 40px -20px var(--glow-color, transparent); 
+    display: flex; flex-direction: column; transition: transform 0.2s ease, box-shadow 0.4s ease, background 0.4s ease, border-color 0.4s ease;
+  }
+  @media (hover: hover) { .card:hover { transform: translateY(-4px); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2), inset 0 20px 40px -20px var(--glow-color, transparent); } }
+  .card-header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 1px solid var(--border-soft); padding-bottom: 12px; margin-bottom: 15px; transition: border-color 0.4s; }
+  .card-title { font-size: 1.35rem; font-weight: 700; letter-spacing: -0.5px; color: var(--text-main); line-height: 1.2; transition: color 0.4s;}
+
+  /* OVERWORLD SPECIFIC */
+  .location-card { grid-column: 1 / -1; width: 100%; padding: 0 !important; overflow: hidden; border-top: 1px solid var(--glass-border); }
+  .loc-card-both { border-left: 4px solid var(--tertiary); box-shadow: -2px 0 15px -5px var(--tertiary), 0 4px 20px rgba(0,0,0,0.1); } 
+  .loc-card-pokemon { border-left: 4px solid var(--secondary); box-shadow: -2px 0 15px -5px var(--secondary), 0 4px 20px rgba(0,0,0,0.1); } 
+  .loc-card-item { border-left: 4px solid var(--primary); box-shadow: -2px 0 15px -5px var(--primary), 0 4px 20px rgba(0,0,0,0.1); } 
+
+  .location-header { cursor: pointer; padding: 20px 20px 20px 24px !important; display: flex; flex-direction: column; gap: 10px; transition: background-color 0.2s; }
+  @media (hover: hover) { .location-header:hover { background-color: var(--hover-bg); } }
+  .location-card.expanded .location-header { border-bottom: 1px solid var(--border-soft); }
+  
+  .badge-mon { background: var(--secondary-dim); color: var(--secondary); font-size: 0.75rem; font-weight: 700; padding: 4px 10px; border-radius: 6px; transition: background 0.4s, color 0.4s;}
+  .badge-itm { background: var(--primary-dim); color: var(--primary); font-size: 0.75rem; font-weight: 700; padding: 4px 10px; border-radius: 6px; transition: background 0.4s, color 0.4s;}
+  
+  .chevron { transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1), color 0.4s; color: var(--text-muted); }
+  .location-card.expanded .chevron { transform: rotate(180deg); color: var(--chevron-active); }
+  
+  .accordion-wrapper { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.4s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .location-card.expanded .accordion-wrapper { grid-template-rows: 1fr; }
+  .accordion-inner { overflow: hidden; }
+  
+  .accordion-body { display: flex; flex-direction: column; gap: 20px; padding: 0 20px 20px 24px; background: var(--hover-bg); transition: background 0.4s; }
+  @media (min-width: 768px) { .accordion-body { flex-direction: row; align-items: flex-start; } .accordion-body > * { flex: 1; min-width: 0; } }
+  
+  .loc-method-title { font-size: 0.75rem; font-weight: 800; color: var(--primary); text-transform: uppercase; margin: 16px 0 6px 0; padding-bottom: 6px; border-bottom: 1px solid var(--border-soft); letter-spacing: 1px; transition: color 0.4s, border-color 0.4s; }
+  .loc-method-title:first-child { margin-top: 15px; }
+
+  /* POKEDEX SPECIFIC */
+  .dex-num { color: var(--text-muted); font-size: 0.95rem; font-weight: 600; transition: color 0.4s;}
+  .type-badge { display: inline-block; padding: 4px 10px; border-radius: 6px; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; color: white; margin-right: 6px; box-shadow: 0 2px 4px rgba(0,0,0,0.2); text-shadow: 0 1px 2px rgba(0,0,0,0.6); }
+  .info-row { margin-bottom: 10px; font-size: 0.9rem; line-height: 1.4; }
+  .info-label { color: var(--primary); font-weight: 600; transition: color 0.4s; } 
+  
+  .stat-bar-container { background: var(--stat-box); padding: 12px; border-radius: 12px; border: 1px solid var(--border-soft); margin-top: 15px; margin-bottom: 20px; transition: background 0.4s, border-color 0.4s; }
+  .stat-row { display: flex; align-items: center; font-size: 0.8rem; margin-bottom: 6px; }
+  .stat-name { width: 35px; color: var(--text-muted); font-weight: 600; text-transform: uppercase; font-size: 0.75rem; }
+  .stat-num { width: 32px; text-align: right; margin-right: 12px; font-weight: 600; color: var(--stat-text); transition: color 0.4s; }
+  .stat-bar-bg { flex-grow: 1; height: 6px; background: var(--stat-bg); border-radius: 8px; box-shadow: inset 0 1px 3px rgba(0,0,0,0.3); transition: background 0.4s; }
+  .stat-bar-fill { height: 100%; border-radius: 8px; transition: background 0.4s; } 
+  
+  .stat-tier-1 { background: var(--tier1); } .stat-tier-2 { background: var(--tier2); } .stat-tier-3 { background: var(--tier3); } .stat-tier-4 { background: var(--tier4); } .stat-tier-5 { background: var(--tier5); } 
+
+  .list-section { background: rgba(128,128,128,0.03); border-radius: 12px; padding: 12px; margin-top: auto; border: 1px solid var(--border-soft); transition: border-color 0.4s; }
+  .list-title { font-size: 0.85rem; font-weight: 600; margin-top: 0; margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-muted); transition: color 0.4s;}
+
+  .list-item { display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem; border-bottom: 1px solid var(--border-soft); padding: 8px 0; transition: border-color 0.4s; }
+  .list-item:last-child { border-bottom: none; padding-bottom: 0; }
+  
+  .toggle-btn { background: rgba(128,128,128,0.03); border: 1px solid var(--border-soft); color: var(--text-main); cursor: pointer; font-weight: 600; padding: 12px; margin-top: 20px; border-radius: 8px; width: 100%; transition: all 0.2s; }
+  .toggle-btn:hover:not(:disabled) { background: rgba(128,128,128,0.08); color: var(--primary); }
+
+  /* RESTORED: Boss/Slaved Stack Architecture (Fixes Invisible Div Height Collapse) */
+  .card-body-stack { position: relative; display: flex; flex-direction: column; flex-grow: 1; overflow-x: hidden; }
+  .info-view { transition: opacity 0.3s ease, transform 0.3s ease; opacity: 1; transform: translateX(0); pointer-events: auto; }
+  /* REMOVED 'position: absolute' FROM HERE to prevent height collapse */
+  .info-view.view-hidden { opacity: 0; transform: translateX(-30px); pointer-events: none; }
+  .learnset-view { position: absolute; top: 0; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; transition: opacity 0.3s ease, transform 0.3s ease; opacity: 1; transform: translateX(0); pointer-events: auto; }
+  .learnset-view.view-hidden { opacity: 0; transform: translateX(30px); pointer-events: none; }
+  .learnset-list { margin-top: 5px; flex-grow: 1; height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(128,128,128,0.2) transparent; }
+
+  /* ITEMDEX SPECIFIC */
+  .item-badge { display: inline-block; padding: 4px 10px; border-radius: 6px; font-size: 0.70rem; font-weight: 700; text-transform: uppercase; color: white; margin-top: 2px; }
+  .item-desc { font-size: 0.95rem; line-height: 1.5; color: var(--text-muted); margin-bottom: 24px; transition: color 0.4s; }
+  
+  /* SPLASH */
+  #splash-screen { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: var(--bg-gradient); display: flex; flex-direction: column; justify-content: center; align-items: center; z-index: 9999; transition: opacity 0.5s ease; }
+  #splash-logo { width: 100px; height: 100px; margin-bottom: 24px; border-radius: 24px; object-fit: cover; box-shadow: 0 10px 40px var(--primary-dim); }
+  .loader { width: 40px; height: 40px; border: 3px solid var(--border-soft); border-top: 3px solid var(--primary); border-radius: 50%; animation: spin 1s linear infinite; }
+  @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+  footer { text-align: center; padding: 20px; color: var(--text-muted); font-size: 0.75rem; font-weight: 500; transition: color 0.4s;}
+
+  /* DESKTOP RESPONSIVENESS */
+  @media (min-width: 768px) {
+      .container { max-width: 1600px; padding: 15px 40px 120px 40px; }
+      .results-grid { grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 24px; }
+      
+      .bottom-nav {
+          width: 450px; left: 50%; transform: translateX(-50%); bottom: 30px;
+          border-radius: 40px; border: 1px solid var(--border-soft);
+          box-shadow: 0 20px 40px rgba(0,0,0,0.1), 0 0 20px var(--primary-dim);
+          height: 65px;
+      }
+      .nav-badge { top: -2px; right: 10%; } 
+  }
+
+  /* Pokemon Type Block Colors (Preserved for Identity) */
+  .type-normal { background-color: #A8A878; } .glow-normal { --glow-color: rgba(168, 168, 120, 0.15); border-top-color: var(--type-normal); }
+  .type-fire { background-color: #F08030; } .glow-fire { --glow-color: rgba(240, 128, 48, 0.15); border-top-color: var(--type-fire); }
+  .type-water { background-color: #6890F0; } .glow-water { --glow-color: rgba(104, 144, 240, 0.15); border-top-color: var(--type-water); }
+  .type-grass { background-color: #78C850; } .glow-grass { --glow-color: rgba(120, 200, 80, 0.15); border-top-color: var(--type-grass); }
+  .type-electric { background-color: #F8D030; } .glow-electric { --glow-color: rgba(248, 208, 48, 0.15); border-top-color: var(--type-electric); }
+  .type-psychic { background-color: #F85888; } .glow-psychic { --glow-color: rgba(248, 88, 136, 0.15); border-top-color: var(--type-psychic); }
+  .type-ice { background-color: #98D8D8; } .glow-ice { --glow-color: rgba(152, 216, 216, 0.15); border-top-color: var(--type-ice); }
+  .type-dragon { background-color: #7038F8; } .glow-dragon { --glow-color: rgba(112, 56, 248, 0.15); border-top-color: var(--type-dragon); }
+  .type-dark { background-color: #705848; } .glow-dark { --glow-color: rgba(112, 88, 72, 0.15); border-top-color: var(--type-dark); }
+  .type-fairy { background-color: #EE99AC; } .glow-fairy { --glow-color: rgba(238, 153, 172, 0.15); border-top-color: var(--type-fairy); }
+  .type-fighting { background-color: #C03028; } .glow-fighting { --glow-color: rgba(192, 48, 40, 0.15); border-top-color: var(--type-fighting); }
+  .type-flying { background-color: #A890F0; } .glow-flying { --glow-color: rgba(168, 144, 240, 0.15); border-top-color: var(--type-flying); }
+  .type-poison { background-color: #A040A0; } .glow-poison { --glow-color: rgba(160, 64, 160, 0.15); border-top-color: var(--type-poison); }
+  .type-ground { background-color: #E0C068; } .glow-ground { --glow-color: rgba(224, 192, 104, 0.15); border-top-color: var(--type-ground); }
+  .type-rock { background-color: #B8A038; } .glow-rock { --glow-color: rgba(184, 160, 56, 0.15); border-top-color: var(--type-rock); }
+  .type-bug { background-color: #A8B820; } .glow-bug { --glow-color: rgba(168, 184, 32, 0.15); border-top-color: var(--type-bug); }
+  .type-ghost { background-color: #705898; } .glow-ghost { --glow-color: rgba(112, 88, 152, 0.15); border-top-color: var(--type-ghost); }
+  .type-steel { background-color: #B8B8D0; } .glow-steel { --glow-color: rgba(184, 184, 208, 0.15); border-top-color: var(--type-steel); }
+  
+  /* Triad Tags (Adapt to Themes) */
+  .tag-normal { background-color: var(--primary-dim); border: 1px solid var(--primary); color: var(--primary); }
+  .iglow-normal { --glow-color: var(--primary-dim); border-top-color: var(--primary); }
+  
+  .tag-tm { background-color: var(--secondary-dim); border: 1px solid var(--secondary); color: var(--secondary); }
+  .iglow-tm { --glow-color: var(--secondary-dim); border-top-color: var(--secondary); }
+  
+  .tag-z, .tag-mega, .tag-berry { background-color: var(--tertiary-dim); border: 1px solid var(--tertiary); color: var(--tertiary); }
+  .iglow-z, .iglow-mega, .iglow-berry { --glow-color: var(--tertiary-dim); border-top-color: var(--tertiary); }
+</style>
+</head>
+<body>
+<!-- Ambient Glows -->
+<div class="bg-glow-1"></div>
+<div class="bg-glow-2"></div>
+
+<div id="splash-screen">
+  <img src="logo.png" id="splash-logo" alt="USUMDE Logo" onerror="this.onerror=null; this.src='data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'100\' height=\'100\'><rect width=\'100\' height=\'100\' fill=\'%23ffffff\'/><text x=\'50%\' y=\'50%\' font-family=\'sans-serif\' font-weight=\'900\' font-size=\'40\' fill=\'%230284c7\' dominant-baseline=\'middle\' text-anchor=\'middle\'>D</text></svg>'">
+  <div class="loader"></div>
+  <p style="color: var(--text-muted); margin-top: 24px; font-size: 0.9rem; font-weight: 600;">Syncing Hub...</p>
+</div>
+
+<div class="container">
+  <!-- Properly Aligned Header -->
+  <header class="app-header">
+      <div class="header-left">
+          <img src="logo.png" class="logo-box" alt="USUMDE-DEX Logo" onerror="this.onerror=null; this.src='data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'44\' height=\'44\'><rect width=\'44\' height=\'44\' fill=\'%23ffffff\'/><text x=\'50%\' y=\'50%\' font-family=\'sans-serif\' font-weight=\'900\' font-size=\'20\' fill=\'%230284c7\' dominant-baseline=\'middle\' text-anchor=\'middle\'>D</text></svg>'">
+          <h1 id="app-title">USUMDE-DEX</h1>
+      </div>
+      <button id="themeToggle" class="theme-toggle-btn" aria-label="Toggle Theme">
+        <img src="moon.png" id="themeIcon" alt="Theme Icon" 
+             onerror="this.onerror=null; this.src='data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'24\' height=\'24\' fill=\'none\' stroke=\'%231e293b\' stroke-width=\'2\' stroke-linecap=\'round\' stroke-linejoin=\'round\'><path d=\'M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z\'></path></svg>'">
+      </button>
+  </header>
+  
+  <!-- Floating Universal Search Bar -->
+  <div class="search-wrapper">
+      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+      <input type="text" id="searchInput" placeholder="Search Pokémon, Items, Locations...">
+  </div>
+  
+  <!-- View Containers -->
+  <div id="location-results" class="results-grid"></div>
+  <div id="encounterdex-results" class="results-grid hidden-view"></div>
+  <div id="itemdex-results" class="results-grid hidden-view"></div>
+
+  <footer>USUMDE-DEX • Non-profit fan tool</footer>
+</div>
+
+<!-- Bottom Navigation HUD -->
+<nav class="bottom-nav">
+    <div class="nav-item active" data-view="location">
+        <span class="nav-badge" id="badge-location" style="display: none;">0</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+        Overworld
+    </div>
+    <div class="nav-item" data-view="encounter">
+        <span class="nav-badge" id="badge-encounter" style="display: none;">0</span>
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-9.95 9h5.06a4.99 4.99 0 0 1 9.78 0h5.06A10 10 0 0 0 12 2zm0 20a10 10 0 0 0 9.95-9h-5.06a4.99 4.99 0 0 1-9.78 0H2.05A10 10 0 0 0 12 22zm0-7a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/></svg>
+        Pokédex
+    </div>
+    <div class="nav-item" data-view="item">
+        <span class="nav-badge" id="badge-item" style="display: none;">0</span>
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 6h-2c0-2.76-2.24-5-5-5S7 3.24 7 6H5c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-7-3c1.66 0 3 1.34 3 3H9c0-1.66 1.34-3 3-3zm7 17H5V8h14v12zm-7-8c-1.66 0-3-1.34-3-3H7c0 2.76 2.24 5 5 5s5-2.24 5-5h-2c0 1.66-1.34 3-3 3z"/></svg>
+        ItemDex
+    </div>
+</nav>
+
+<script>
+  // --- THEME TOGGLE LOGIC ---
+  const themeToggleBtn = document.getElementById('themeToggle');
+  const themeIcon = document.getElementById('themeIcon');
+  let isDarkTheme = false;
+
+  themeToggleBtn.addEventListener('click', () => {
+      themeIcon.classList.add('animating-icon');
+      
+      setTimeout(() => {
+          isDarkTheme = !isDarkTheme;
+          
+          if (isDarkTheme) {
+              document.documentElement.setAttribute('data-theme', 'dark');
+              themeIcon.src = 'sun.png';
+              themeIcon.onerror = function() {
+                  this.onerror=null;
+                  this.src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill='none' stroke='%23f8f9fa' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='5'></circle><line x1='12' y1='1' x2='12' y2='3'></line><line x1='12' y1='21' x2='12' y2='23'></line><line x1='4.22' y1='4.22' x2='5.64' y2='5.64'></line><line x1='18.36' y1='18.36' x2='19.78' y2='19.78'></line><line x1='1' y1='12' x2='3' y2='12'></line><line x1='21' y1='12' x2='23' y2='12'></line><line x1='4.22' y1='19.78' x2='5.64' y2='18.36'></line><line x1='18.36' y1='5.64' x2='19.78' y2='4.22'></line></svg>";
+              };
+          } else {
+              document.documentElement.removeAttribute('data-theme');
+              themeIcon.src = 'moon.png';
+              themeIcon.onerror = function() {
+                  this.onerror=null;
+                  this.src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill='none' stroke='%231e293b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z'></path></svg>";
+              };
+          }
+          
+          let tempImg = new Image();
+          tempImg.onerror = () => { themeIcon.onerror(); };
+          tempImg.src = themeIcon.src;
+
+          themeIcon.classList.remove('animating-icon');
+      }, 250); 
+  });
+
+  // --- CORE LOGIC ---
+  let currentView = 'location'; 
+  const dex = {}; const itemDict = {}; const locationDict = {}; 
+  const searchInput = document.getElementById('searchInput');
+  const locationResults = document.getElementById('location-results');
+  const encounterResults = document.getElementById('encounterdex-results');
+  const itemResults = document.getElementById('itemdex-results');
+
+  document.querySelectorAll('.nav-item').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+          document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          currentView = btn.dataset.view;
+
+          locationResults.classList.add('hidden-view');
+          encounterResults.classList.add('hidden-view');
+          itemResults.classList.add('hidden-view');
+
+          if (currentView === 'location') locationResults.classList.remove('hidden-view');
+          else if (currentView === 'encounter') encounterResults.classList.remove('hidden-view');
+          else itemResults.classList.remove('hidden-view');
+
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+  });
+
+  const parseCSVGrid = (text) => {
+    let result = []; let row = []; let current = ""; let inQuotes = false;
+    for (let i = 0; i < text.length; i++) {
+      let char = text[i]; let nextChar = text[i + 1];
+      if (char === '"') {
+        if (inQuotes && nextChar === '"') { current += '"'; i++; } else { inQuotes = !inQuotes; }
+      } else if (char === ',' && !inQuotes) { row.push(current.trim()); current = "";
+      } else if (char === '\n' && !inQuotes) { row.push(current.trim()); result.push(row); row = []; current = "";
+      } else if (char === '\r' && !inQuotes) { } 
+      else { current += char; }
+    }
+    row.push(current.trim());
+    if (row.length > 0 || current !== "") result.push(row);
+    return result;
+  };
+
+  async function loadLiveSheetData() {
+    const sheetId = '1v0kzZnOPr0XIhs0MAp5_gObNeh2wI2Lhdcf0TEfbo-M'; 
+    const baseUrl = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:csv&sheet=`;
+
+    try {
+      const [pokemonRes, encountersRes, collectiblesRes] = await Promise.all([
+        fetch(baseUrl + encodeURIComponent('Pokemon')),
+        fetch(baseUrl + encodeURIComponent('Encounters')),
+        fetch(baseUrl + encodeURIComponent('Collectibles'))
+      ]);
+
+      parseEncounterData(await pokemonRes.text(), await encountersRes.text());
+      parseItemData(await collectiblesRes.text());
+      
+      // Route 1 Brute Force
+      if (locationDict["Unknown Route"]) {
+          if (!locationDict["Route 1"]) locationDict["Route 1"] = { encounters: {}, items: [] };
+          for (let method in locationDict["Unknown Route"].encounters) {
+              if (!locationDict["Route 1"].encounters[method]) locationDict["Route 1"].encounters[method] = [];
+              locationDict["Route 1"].encounters[method].push(...locationDict["Unknown Route"].encounters[method]);
+          }
+          locationDict["Route 1"].items.push(...locationDict["Unknown Route"].items);
+          delete locationDict["Unknown Route"]; 
+      }
+      
+      // Initialize all views simultaneously
+      renderLocationDex(''); renderEncounterDex(''); renderItemDex('');
+
+      const splash = document.getElementById('splash-screen');
+      if (splash) { splash.style.opacity = '0'; setTimeout(() => { splash.style.display = 'none'; }, 500); }
+    } catch (error) {
+      const splash = document.getElementById('splash-screen');
+      if (splash) splash.style.display = 'none';
+      locationResults.innerHTML = `<div style="text-align:center; padding: 20px;"><span style="color: #ef4444;">Error: ${error.message}</span></div>`;
+    }
+  }
+
+  function formatEncounterRate(raw) {
+      if (!raw) return '';
+      let val = String(raw).trim();
+      if (val.toLowerCase() === 'n/a') return 'Special';
+      if (val.includes('%')) return val; 
+      let num = parseFloat(val);
+      if (isNaN(num)) return val;
+      return +(num > 1 ? num : num * 100).toFixed(2) + '%';
+  }
+
+  function parseEncounterData(rawPokemonCSV, rawEncountersCSV) {
+    const pkmnGrid = parseCSVGrid(rawPokemonCSV.trim());
+    if (pkmnGrid.length < 1) return;
+    
+    // Dynamic Header Search to prevent breakage if sheet is modified
+    const headers = pkmnGrid[0].map(h => (h || "").toLowerCase().trim());
+    const lvlUpIdx = headers.indexOf('level-up moves');
+    const tmIdx = headers.indexOf('tms');
+    const idx19 = lvlUpIdx !== -1 ? lvlUpIdx : 19;
+    const idx20 = tmIdx !== -1 ? tmIdx : 20;
+
+    for (let i = 1; i < pkmnGrid.length; i++) {
+      const cols = pkmnGrid[i];
+      if (cols.length < 2 || !cols[0]) continue;
+      const name = cols[0].trim();
+      
+      // Robust split for learnsets using the dynamically found columns
+      const cleanMoves = (cols[idx19] || "").replace(/\[DOUBLE-CLICK\]/gi, '');
+      const movesText = cleanMoves.split(/\\n|\r?\n/).map(s => s.trim()).filter(Boolean);
+      
+      const cleanTMs = (cols[idx20] || "").replace(/\[DOUBLE-CLICK\]/gi, '');
+      const tmText = cleanTMs.split(/\\n|\r?\n/).map(s => s.trim()).filter(Boolean);
+
+      dex[name] = {
+        natDex: cols[4] || cols[3] || "???", types: [cols[5], cols[6]].filter(Boolean), abilities: [cols[8], cols[9], cols[10]].filter(Boolean),
+        stats: { HP: cols[12], Atk: cols[13], Def: cols[14], SpA: cols[15], SpD: cols[16], Spe: cols[17] },
+        evolution: cols[11] || "None", locations: [], learnset: [...movesText, ...tmText]
+      };
+    }
+
+    // Mega Evolution Learnset Inheritance
+    const allNames = Object.keys(dex);
+    for (const name of allNames) {
+        if (name.toUpperCase().includes("MEGA") && dex[name].learnset.length === 0) {
+            let baseMatch = allNames.find(n => n.toLowerCase() === name.replace(/mega/i, "").replace(/ x/i, "").replace(/ y/i, "").trim().toLowerCase());
+            if (!baseMatch) baseMatch = allNames.find(n => !n.toUpperCase().includes("MEGA") && name.toLowerCase().includes(n.toLowerCase()));
+            if (baseMatch && dex[baseMatch].learnset) dex[name].learnset = [...dex[baseMatch].learnset];
+        }
+    }
+
+    const encGrid = parseCSVGrid(rawEncountersCSV.trim());
+    let currentRoute = "Unknown Route"; let currentMethod = "Standard"; 
+    
+    for (let i = 1; i < encGrid.length; i++) {
+      const cols = encGrid[i];
+      let col0 = cols[0] ? cols[0].trim() : ""; let col1 = cols.length > 1 && cols[1] ? cols[1].trim() : ""; let col2 = cols.length > 2 && cols[2] ? cols[2].trim() : "";
+
+      if (col0 === "" && col1 === "" && col2 === "") continue;
+      if (col2.toLowerCase() === "encounter") continue; 
+      
+      if (col0 !== "") { 
+          if (col0.toLowerCase() !== "main area" && col0.toLowerCase() !== "starter selection") {
+              currentRoute = col0; currentMethod = "Standard";
+              if (!locationDict[currentRoute]) locationDict[currentRoute] = { encounters: {}, items: [] };
+          }
+      } 
+      if (col1 !== "") currentMethod = col1; 
+      
+      if (col2 !== "") {
+          let pkmn = col2; let rate = formatEncounterRate(cols[3]); let sosNotes = [];
+          if (cols[5] && !cols[6]) sosNotes.push(cols[5].trim()); 
+          else if (cols[5] && cols[6]) {
+              for (let s = 5; s <= 13; s += 2) {
+                  if (cols[s] && cols[s].trim() !== "") sosNotes.push(`SOS: ${cols[s].trim()} (${formatEncounterRate(cols[s+1]) || '?'})`);
+              }
+          }
+
+          let targetDexName = pkmn;
+          if (!dex[targetDexName]) {
+             const possibleMatch = Object.keys(dex).find(k => k.toLowerCase().includes(pkmn.toLowerCase()) || pkmn.toLowerCase().includes(k.toLowerCase()));
+             if (possibleMatch) targetDexName = possibleMatch;
+          }
+          if (dex[targetDexName]) dex[targetDexName].locations.push({ location: currentRoute, method: currentMethod, rate: rate, notes: sosNotes.join(' • ') });
+
+          if (!locationDict[currentRoute]) locationDict[currentRoute] = { encounters: {}, items: [] };
+          if (!locationDict[currentRoute].encounters[currentMethod]) locationDict[currentRoute].encounters[currentMethod] = [];
+          locationDict[currentRoute].encounters[currentMethod].push({ pkmn: targetDexName, rate: rate, notes: sosNotes.join(' • ') });
+      }
+    }
+  }
+
+  function parseItemData(rawItemsCSV) {
+    const itemsGrid = parseCSVGrid(rawItemsCSV.trim());
+    for (let i = 1; i < itemsGrid.length; i++) {
+      const row = itemsGrid[i];
+      if (row.length < 3 || row[0] === "Index") continue;
+      const loc = (row[1] || "").trim(); const name = (row[2] || "").trim(); const qty = (row[3] || "").trim();
+      const acqType = (row[4] || "").trim(); const req = (row[5] || "").trim(); const desc = (row[6] || "").trim();
+      
+      if (!name) continue;
+      if (!itemDict[name]) itemDict[name] = { locations: [], description: desc };
+      else if (desc && !itemDict[name].description) itemDict[name].description = desc;
+      
+      itemDict[name].locations.push({ name: loc, note: acqType, requirement: req, qty: qty });
+
+      if (loc) {
+          if (!locationDict[loc]) locationDict[loc] = { encounters: {}, items: [] };
+          locationDict[loc].items.push({ name, qty, acqType, req, desc });
+      }
+    }
+  }
+
+  function getStatColorClass(val, key) {
+      val = parseInt(val) || 0;
+      if (key === 'Spe') {
+          if (val < 50) return 'stat-tier-1'; if (val < 80) return 'stat-tier-2'; if (val <= 100) return 'stat-tier-3';
+          if (val <= 110) return 'stat-tier-4'; return 'stat-tier-5';
+      } else {
+          if (val < 65) return 'stat-tier-1'; if (val < 85) return 'stat-tier-2'; if (val < 105) return 'stat-tier-3';
+          if (val < 135) return 'stat-tier-4'; return 'stat-tier-5';
+      }
+  }
+
+  function getItemCategory(name) {
+      if (!name) return { label: "Item", class: "tag-normal" };
+      const n = String(name).toLowerCase();
+      if (n.startsWith("tm")) return { label: "TM", class: "tag-tm" }; 
+      if (n.endsWith(" z") || n.endsWith(" z!")) return { label: "Z-Crystal", class: "tag-z" };
+      if ((n.endsWith("ite") || n.includes("ite x") || n.includes("ite y")) && n !== "eviolite" && n !== "meteorite") return { label: "Mega Stone", class: "tag-mega" };
+      if (n.includes("berry")) return { label: "Berry", class: "tag-berry" }; 
+      return { label: "Item", class: "tag-normal" };
+  }
+
+  function escapeHTML(str) { return (!str) ? '' : str.replace(/[&<>'"]/g, tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag])); }
+
+  /* --- UNIVERSAL RENDER ENGINES --- */
+  function renderLocationDex(filterText = "") {
+      const rawQuery = filterText.trim();
+      const requireEncounter = rawQuery.includes('#');
+      const exactQuery = rawQuery.replace(/[#@]/g, '').trim();
+      const query = exactQuery.toLowerCase();
+      
+      const isNumeric = !isNaN(query) && query !== "";
+      const numRegex = isNumeric ? new RegExp(`\\b${query}\\b`, 'i') : null;
+
+      let htmlBuffer = ""; let hasResults = false; let renderCount = 0;
+      
+      let locationEntries = Object.entries(locationDict).sort((a, b) => { if (a[0].trim() === "Route 1") return -1; if (b[0].trim() === "Route 1") return 1; return 0; });
+
+      let matchCount = 0;
+      for (const [locName, data] of locationEntries) {
+           let locLower = locName.toLowerCase();
+           let hasEnc = Object.values(data.encounters).some(encs => encs.length > 0);
+           if (requireEncounter && !hasEnc) continue;
+           if (query === "" || (isNumeric && numRegex.test(locLower)) || (!isNumeric && locLower.includes(query))) matchCount++;
+      }
+      const autoExpand = query !== "" && matchCount <= 2;
+
+      for (const [locName, data] of locationEntries) {
+          let hasEnc = Object.values(data.encounters).some(encs => encs.length > 0);
+          if (requireEncounter && !hasEnc) continue;
+          if (query === "" && renderCount >= 30) break; 
+          
+          let locLower = locName.toLowerCase();
+          let matches = false;
+          if (isNumeric) {
+              matches = numRegex.test(locLower);
+          } else {
+              matches = query === "" || locLower.includes(query);
+          }
+          if (!matches) continue;
+
+          hasResults = true; renderCount++;
+
+          let encHtml = ""; let encCount = 0;
+          for (const [method, encs] of Object.entries(data.encounters)) {
+              if (encs.length === 0) continue;
+              encHtml += `<div class="loc-method-title">${escapeHTML(method)}</div>`;
+              encs.forEach(e => {
+                  encCount++;
+                  encHtml += `<div class="list-item"><div style="display:flex; flex-direction:column; flex: 1;"><span style="font-weight:600;">${escapeHTML(e.pkmn)}</span>${e.notes ? `<span style="font-size:0.75rem; color:var(--text-muted); font-style:italic;">${escapeHTML(e.notes)}</span>` : ''}</div><span style="color:var(--secondary); font-weight:700;">${escapeHTML(e.rate)}</span></div>`;
+              });
+          }
+
+          let itemHtml = ""; let itemCount = data.items.length;
+          data.items.forEach(i => {
+              itemHtml += `<div class="list-item" style="flex-direction:column; align-items:flex-start; gap: 8px;"><div style="font-weight:600; font-size:0.95rem;">${escapeHTML(i.name)} ${i.qty && i.qty !== '1' && i.qty !== 'x' && i.qty.toLowerCase() !== 'n/a' ? `<span style="color:var(--text-muted); font-size:0.8rem;">x${escapeHTML(i.qty)}</span>` : ''}</div><div style="display: flex; gap: 6px;">${i.acqType ? `<span style="background:var(--primary-dim); padding:2px 8px; border-radius:6px; font-size:0.7rem; color:var(--primary); font-weight:600;">${escapeHTML(i.acqType)}</span>` : ''}${i.req ? `<span style="background:var(--tertiary-dim); color:var(--tertiary); padding:2px 8px; border-radius:6px; font-size:0.7rem; font-weight:700;">Req: ${escapeHTML(i.req)}</span>` : ''}</div></div>`;
+          });
+
+          let edgeClass = encCount > 0 && itemCount > 0 ? 'loc-card-both' : encCount > 0 ? 'loc-card-pokemon' : 'loc-card-item';
+          const expandedClass = autoExpand ? 'expanded' : '';
+
+          htmlBuffer += `
+          <div class="card location-card ${edgeClass} ${expandedClass}">
+              <div class="card-header location-header" onclick="this.parentElement.classList.toggle('expanded')">
+                  <div style="display: flex; justify-content: space-between; width: 100%; align-items: flex-start;">
+                      <span class="card-title">${escapeHTML(locName)}</span>
+                      <svg class="chevron" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                  </div>
+                  <div style="display: flex; gap: 8px;">
+                      ${encCount > 0 ? `<span class="badge-mon">${encCount} Mons</span>` : ''}
+                      ${itemCount > 0 ? `<span class="badge-itm">${itemCount} Items</span>` : ''}
+                  </div>
+              </div>
+              <div class="accordion-wrapper">
+                  <div class="accordion-inner">
+                      <div class="accordion-body">
+                          ${encHtml ? `<div class="list-section"><div class="list-title enc">Wild Encounters</div>${encHtml}</div>` : ''}
+                          ${itemHtml ? `<div class="list-section"><div class="list-title itm">Collectibles & Items</div>${itemHtml}</div>` : ''}
+                          ${!encHtml && !itemHtml ? `<div style="text-align:center; padding: 20px; color:var(--text-muted);">No data.</div>` : ''}
+                      </div>
+                  </div>
+              </div>
+          </div>`;
+      }
+      locationResults.innerHTML = hasResults ? htmlBuffer + (query === "" ? '<div style="text-align:center; padding: 20px; color:var(--text-muted);">Scroll/Search for more...</div>' : '') : `<div style="text-align:center; padding: 40px; color:var(--text-muted);">No results found.</div>`;
+      
+      const badge = document.getElementById('badge-location');
+      badge.textContent = renderCount;
+      badge.style.display = (query !== "" && renderCount > 0) ? 'block' : 'none';
+  }
+
+  function renderEncounterDex(filterText = "") {
+    let htmlBuffer = ""; 
+    const rawQuery = filterText.trim();
+    
+    // OPERATOR FLAGS
+    const requireEncounter = rawQuery.includes('#');
+    let forceRequireObtainable = rawQuery.includes('@');
+    
+    const exactQuery = rawQuery.replace(/[#@]/g, '').trim();
+    const query = exactQuery.toLowerCase();
+    
+    const isNumeric = !isNaN(query) && query !== "";
+    const numRegex = isNumeric ? new RegExp(`\\b${query}\\b`, 'i') : null;
+    
+    let hasResults = false; let renderCount = 0;
+    const allTypes = ["normal", "fire", "water", "grass", "electric", "ice", "fighting", "poison", "ground", "flying", "psychic", "bug", "rock", "ghost", "dragon", "dark", "steel", "fairy"];
+
+    for (const [name, data] of Object.entries(dex)) {
+      if (query === "" && renderCount >= 12 && !requireEncounter && !forceRequireObtainable) break; 
+      
+      const isUnobtainable = (!data.learnset || data.learnset.length === 0);
+      const hasLocations = (data.locations && data.locations.length > 0);
+
+      // Operator Enforcements
+      if (requireEncounter && !hasLocations) continue;
+      if (forceRequireObtainable && isUnobtainable) continue;
+
+      let matchesPkmn = !isNumeric && name.toLowerCase().includes(query);
+      let matchesLocation = hasLocations && data.locations.some(loc => isNumeric ? numRegex.test(loc.location.toLowerCase()) : loc.location.toLowerCase().includes(query));
+      let matchesMove = !isNumeric && (!isUnobtainable && data.learnset.some(move => move.toLowerCase().includes(query)));
+      let matchesAbility = !isNumeric && data.abilities.some(ability => ability && ability.toLowerCase().includes(query));
+      let matchesType = false; 
+
+      if (!isNumeric && allTypes.includes(query)) {
+        matchesType = data.types.some(t => t.toLowerCase() === query);
+      } else if (exactQuery.toUpperCase() === "MEGA") {
+        matchesPkmn = name.toUpperCase().includes("MEGA");
+        matchesMove = matchesAbility = matchesLocation = matchesType = false;
+      }
+
+      if (query === "" || matchesPkmn || matchesType || matchesMove || matchesAbility || matchesLocation) {
+        hasResults = true; renderCount++;
+
+        let typeBadges = data.types.map(t => `<span class="type-badge type-${t.toLowerCase()}">${t}</span>`).join('');
+        if (isUnobtainable) typeBadges += `<span class="type-badge" style="background: transparent; color: #ef4444; border: 1px solid rgba(239,68,68,0.4); text-shadow:none; box-shadow:none;">UNOBTAINABLE</span>`;
+
+        let abilitiesHtml = `<span class="info-label">Abilities:</span> ${data.abilities.join(' <span style="color:var(--text-muted)">/</span> ')}`;
+        
+        let statsHtml = '<div class="stat-bar-container">';
+        ['HP', 'Atk', 'Def', 'SpA', 'SpD', 'Spe'].forEach(key => {
+            const val = parseInt(data.stats[key]) || 0;
+            statsHtml += `<div class="stat-row"><span class="stat-name">${key}</span><span class="stat-num">${val}</span><div class="stat-bar-bg"><div class="stat-bar-fill ${getStatColorClass(val, key)}" style="width: ${Math.min(100, (val / 160) * 100)}%"></div></div></div>`;
+        });
+        statsHtml += '</div>';
+
+        let locationsHtml = '';
+        if (data.locations.length > 0) {
+            locationsHtml = `<div class="list-section"><div class="list-title enc">Wild Encounters</div>` + 
+            data.locations.map(loc => {
+                const locLower = loc.location.toLowerCase();
+                const isSearchedLoc = isNumeric ? numRegex.test(locLower) : (query !== "" && locLower.includes(query));
+                return `
+                <div class="list-item" style="flex-direction: column; align-items: flex-start; ${isSearchedLoc ? 'background: var(--primary-dim); border-radius:8px; padding: 12px 8px;' : ''}">
+                    <div style="display:flex; justify-content:space-between; width:100%;">
+                        <span style="font-weight:600;">${escapeHTML(loc.location)}</span><span style="color:var(--secondary); font-weight:700;">${escapeHTML(loc.rate)}</span>
+                    </div>
+                    <div style="display: flex; gap: 6px; margin-top: 8px;">
+                        <span style="background:rgba(128,128,128,0.1); padding:2px 8px; border-radius:6px; font-size:0.7rem; color:var(--text-main); font-weight: 500;">${escapeHTML(loc.method)}</span>
+                        ${loc.notes ? `<span style="background:var(--tertiary-dim); color:var(--tertiary); padding:2px 8px; border-radius:6px; font-size:0.7rem; font-weight: 700;">${escapeHTML(loc.notes)}</span>` : ''}
+                    </div>
+                </div>`
+            }).join('') + `</div>`;
+        } else {
+            const emptyText = isUnobtainable ? "Unobtainable in this version." : "No wild encounters found.";
+            locationsHtml = `<div class="list-section" style="text-align:center; color: var(--text-muted);">${emptyText}</div>`;
+        }
+
+        let learnsetHtml = data.learnset.length > 0 ? `<div class="learnset-list">` + data.learnset.map(m => `<div class="list-item" style="padding: 10px 0;"><span>${escapeHTML(m)}</span></div>`).join('') + `</div>`
+          : `<div style="text-align:center; padding: 20px; color: var(--text-muted);">No learnset data.</div>`;
+
+        const buttonHtml = isUnobtainable
+            ? `<button class="toggle-btn" disabled style="opacity: 0.5; cursor: not-allowed; border-color: rgba(239, 68, 68, 0.3); color: #ef4444;">Unobtainable</button>`
+            : `<button class="toggle-btn" onclick="const p = this.parentElement; p.querySelector('.info-view').classList.toggle('view-hidden'); p.querySelector('.learnset-view').classList.toggle('view-hidden'); this.textContent = p.querySelector('.info-view').classList.contains('view-hidden') ? 'Back to Info' : 'View Moves';">View Moves</button>`;
+
+        htmlBuffer += `
+          <div class="card" style="border-top: 4px solid transparent;" class="glow-${(data.types[0] || 'normal').toLowerCase()}">
+            <div class="card-header"><span class="card-title">${escapeHTML(name)}</span><span class="dex-num">#${escapeHTML(data.natDex)}</span></div>
+            <div style="margin-bottom: 16px;">${typeBadges}</div>
+            <div class="card-body-stack">
+                <div class="info-view">
+                    <div class="info-row">${abilitiesHtml}</div>
+                    ${data.evolution !== "None" ? `<div class="info-row"><span class="info-label">Evolves:</span> ${escapeHTML(data.evolution)}</div>` : ''}
+                    ${statsHtml}${locationsHtml}
+                </div>
+                <div class="learnset-view view-hidden"><div class="info-label" style="margin-bottom:8px; color:var(--primary);">Movepool (Level Up & TMs)</div>${learnsetHtml}</div>
+            </div>
+            ${buttonHtml}
+          </div>`;
+      }
+    }
+    encounterResults.innerHTML = hasResults ? htmlBuffer + (query === "" ? '<div style="text-align:center; padding: 20px; color:var(--text-muted);">Search for more...</div>' : '') : '<div style="text-align:center; padding: 40px; color:var(--text-muted);">No Pokémon found.</div>';
+    
+    const badge = document.getElementById('badge-encounter');
+    badge.textContent = renderCount;
+    badge.style.display = (query !== "" && renderCount > 0) ? 'block' : 'none';
+  }
+
+  function renderItemDex(filterText = "") {
+    let htmlBuffer = ""; 
+    const rawQuery = filterText.trim();
+    // Allow items to be searched normally even if user typed # or @ out of habit
+    const exactQuery = rawQuery.replace(/[#@]/g, '').trim();
+    const query = exactQuery.toLowerCase();
+    
+    const isNumeric = !isNaN(query) && query !== "";
+    const numRegex = isNumeric ? new RegExp(`\\b${query}\\b`, 'i') : null;
+    const queryTerms = query.split(' ').filter(t => t.trim() !== '');
+
+    let nameMatches = []; let otherMatches = [];
+
+    for (const [name, data] of Object.entries(itemDict)) {
+      const category = getItemCategory(name);
+      if (query === "") { if (nameMatches.length >= 18) break; nameMatches.push({ name, data, category }); continue; }
+      
+      let safeName = name.toLowerCase(); let safeLabel = category.label.toLowerCase(); let safeDesc = (data.description || "").toLowerCase();
+      let matchesName = !isNumeric && (safeName.includes(query) || safeLabel.includes(query));
+      let matchesDesc = !isNumeric && queryTerms.length > 0 && queryTerms.every(term => safeDesc.includes(term));
+      
+      let matchesLocation = data.locations.some(loc => {
+          let locLower = (loc.name || "").toLowerCase(); let reqLower = (loc.requirement || "").toLowerCase();
+          if (isNumeric) return numRegex.test(locLower) || numRegex.test(reqLower);
+          return locLower.includes(query) || reqLower.includes(query);
+      });
+
+      if (isNumeric) {
+          if (matchesLocation) nameMatches.push({ name, data, category });
+          else if (matchesName || matchesDesc) otherMatches.push({ name, data, category });
+      } else {
+          if (matchesName) nameMatches.push({ name, data, category });
+          else if (matchesDesc || matchesLocation) otherMatches.push({ name, data, category });
+      }
+    }
+
+    const combinedResults = [...nameMatches, ...otherMatches];
+    
+    for (const item of combinedResults) {
+      let cleanDesc = (item.data.description || "").replace(/^"|"$/g, '').trim();
+      
+      let locationsHtml = item.data.locations.length > 0 ? `<div class="list-section"><div class="list-title itm">Locations</div>` + 
+        item.data.locations.map(loc => {
+          let locLower = (loc.name || "").toLowerCase(); let reqLower = (loc.requirement || "").toLowerCase();
+          const isSearchedLoc = isNumeric ? (numRegex.test(locLower) || numRegex.test(reqLower)) : (query !== "" && (locLower.includes(query) || reqLower.includes(query)));
+          return `
+            <div class="item-location-item" style="display: flex; flex-direction: column; font-size: 0.9rem; ${isSearchedLoc ? 'background: var(--primary-dim); border-radius: 8px; padding: 12px 8px;' : 'padding: 12px 0;'} border-bottom: 1px solid var(--border-soft);">
+                <span style="font-weight:600;">${escapeHTML(loc.name)}</span>
+                <div style="display: flex; gap: 6px; margin-top: 8px;">
+                    ${loc.note ? `<span class="tag-normal" style="padding: 2px 8px; border-radius: 6px; font-size:0.7rem;">${escapeHTML(loc.note)} ${loc.qty && loc.qty !== '1' && loc.qty !== 'x' && loc.qty.toLowerCase() !== 'n/a' ? `(x${escapeHTML(loc.qty)})` : ''}</span>` : ''}
+                    ${loc.requirement ? `<span class="tag-z" style="padding: 2px 8px; border-radius: 6px; font-size:0.7rem;">Req: ${escapeHTML(loc.requirement)}</span>` : ''}
+                </div>
+            </div>`
+        }).join('') + `</div>` : '';
+      
+      htmlBuffer += `<div class="card iglow-${item.category.class.replace('tag-', '')}">
+          <div class="card-header"><span class="card-title">${escapeHTML(item.name)}</span><span class="item-badge ${item.category.class}">${item.category.label}</span></div>
+          ${cleanDesc ? `<div class="item-desc">${escapeHTML(cleanDesc)}</div>` : `<div class="item-desc" style=\"color:var(--text-muted); font-style:italic;\">No description provided.</div>`}
+          ${locationsHtml}
+        </div>`;
+    }
+    itemResults.innerHTML = combinedResults.length ? htmlBuffer + (query === "" ? '<div style="text-align:center; padding: 20px; color:var(--text-muted);">Search for more items...</div>' : '') : '<div style="text-align:center; padding: 40px; color:var(--text-muted);">No Items found.</div>';
+    
+    const badge = document.getElementById('badge-item');
+    badge.textContent = combinedResults.length;
+    badge.style.display = (query !== "" && combinedResults.length > 0) ? 'block' : 'none';
+  }
+
+  /* --- UNIVERSAL SEARCH LOGIC --- */
+  let searchTimeout;
+  searchInput.addEventListener('input', (e) => {
+    clearTimeout(searchTimeout);
+    searchTimeout = setTimeout(() => {
+      const q = e.target.value;
+      renderLocationDex(q);
+      renderEncounterDex(q); 
+      renderItemDex(q);
+    }, 300); 
+  });
+  
+  loadLiveSheetData();
+</script>
+</body>
+</html>
